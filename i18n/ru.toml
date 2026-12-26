@@ -19,6 +19,9 @@ other = "Поиск по постам и страницам…"
 [searchNoResults]
 other = "Ничего не найдено"
 
+[searchLoadError]
+other = "Не удалось загрузить поиск. Измените запрос или откройте поиск снова."
+
 [searchCloseAria]
 other = "Закрыть поиск"
 

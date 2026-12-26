@@ -2,7 +2,7 @@
 
 ## Что и зачем
 
-Клиентский полнотекстовый поиск по сайту. Открывается кнопкой-лупой в шапке,
+Клиентский поиск по заголовкам, описаниям и началу текста страниц. Открывается кнопкой-лупой в шапке,
 модальное окно с полем ввода, результаты фильтруются по мере набора. Без сервера, без
 сторонних библиотек — на сборке генерится JSON-индекс, JS его подгружает и фильтрует.
 
@@ -70,30 +70,19 @@ outputs: ["html", "rss", "searchindex"]
     └── .search-results#search-results[data-no-results-text = i18n searchNoResults]
 ```
 
-Все тексты — через i18n (`searchPlaceholder`, `searchNoResults`, `searchCloseAria`,
-`searchAria`).
+Все тексты — через i18n (`searchPlaceholder`, `searchNoResults`, `searchLoadError`,
+`searchCloseAria`, `searchAria`).
 
 ## Логика (`static/js/modules/search.js`)
 
 Модуль `window.Blog.search`, ленивая загрузка индекса:
 
-```js
-function loadIndex(url) {            // грузит один раз, кэширует промис
-  if (!indexPromise) {
-    indexPromise = fetch(url).then(res => res.json()).then(data => { index = data; return data; });
-  }
-  return indexPromise;
-}
+Успешный запрос к JSON кэшируется, а параллельные обращения используют один
+промис. При сетевой ошибке, неуспешном HTTP-ответе или ошибке чтения JSON
+модалка показывает локализованное сообщение. Повторный набор или открытие
+модалки запускают новый запрос.
 
-function matches(entry, query) {     // регистронезависимо, подстрока
-  return entry.title.toLowerCase().includes(query)
-      || entry.description.toLowerCase().includes(query)
-      || entry.content.toLowerCase().includes(query);
-}
-```
-
-- Индекс грузится при **открытии** модалки (`open()` вызывает `loadIndex`), не на
-  загрузке страницы.
+- Индекс впервые загружается при **открытии** модалки.
 - URL индекса приходит из `data-search-index` на `#search-btn`:
   ```go-html-template
   data-search-index="{{ (strings.TrimSuffix "index.html" .Site.Home.RelPermalink) }}search-index.json"
@@ -112,6 +101,7 @@ function matches(entry, query) {     // регистронезависимо, п
   постов.
 - Индекс — первые 400 символов `.Plain` контента (не весь текст).
 - Нет подсветки совпадений.
+- Для поиска в локальной сборке открывайте сайт по HTTP через `hugo server`.
 
 ## Интеграция
 - Кнопка открытия — в `.controls` шапки ([navigation-and-theme.md](navigation-and-theme.md)).

@@ -19,6 +19,9 @@ other = "Search posts and pages…"
 [searchNoResults]
 other = "No results found"
 
+[searchLoadError]
+other = "Couldn’t load search. Type again or reopen search to retry."
+
 [searchCloseAria]
 other = "Close search"
 

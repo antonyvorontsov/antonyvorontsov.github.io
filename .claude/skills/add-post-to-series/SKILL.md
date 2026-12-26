@@ -8,9 +8,8 @@ description: Adds an existing post in this Hugo bilingual (ru/en) blog to a post
 Attaches one post (or its ru/en pair) under `content/posts/` to a series,
 creating the series' `content/series/` pages on demand.
 
-See CLAUDE.md's "Series" bullet (under "Template structure") for the
-authoritative schema and URL scheme this skill follows; CLAUDE.md is the
-source of truth if they ever diverge.
+See the [series spec](../../../specs/components/series.md) for the schema,
+URLs, and validation rules.
 
 ## Step 0 — find the target post
 
@@ -49,12 +48,9 @@ List existing posts in that series on the language(s) being edited. YAML
 allows `name:` to be written double-quoted, single-quoted, or unquoted, so
 grep for the id loosely rather than assuming double quotes —
 (`grep -lE "name: *[\"']?<id>[\"']?\s*$" content/posts/*/index.<lang>.md`, then
-read each matched file's `series.number`, and also read the same file's
-`series.number` *type* as written — an unquoted `2` and a quoted `"2"` both
-display as "2" but are different YAML types, and the build-time duplicate
-check in `layouts/series/single.html` only catches a collision if both
-posts use the same type; if you spot a mismatch while assigning a number,
-normalize both to unquoted integers). Propose `max(number) + 1` (or `1` for
+read each matched file's `series.number` and check that it is an unquoted
+integer. The build compares stringified values when checking duplicates,
+so both `2` and `"2"` reserve the same number). Propose `max(number) + 1` (or `1` for
 a brand-new series). Let the user override. Before writing anything, verify
 no other post in the series already uses the chosen number on the same
 language — if it does, stop and ask the user to resolve the collision (this
@@ -88,7 +84,7 @@ outputs: [html]
 The front-matter `description:` mirrors the body paragraph (same convention
 regular posts use) — it's what populates the series page's meta description
 *and* the text shown under the title in search results
-(`layouts/index.searchindex.json` reads `Params.description`; without it,
+(`layouts/index.searchindex.json` reads `.Description`; without it,
 the series entry in search shows a title with no context). Only create the
 language file(s) matching the post language(s) being edited if the series
 is meant to stay single-language; otherwise create both.

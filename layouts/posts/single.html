@@ -20,6 +20,11 @@
   {{ end }}
 {{ end }}
 {{ partial "assert-image-field.html" (dict "value" .Params.cover "message" (printf "post %s has a cover field but is missing src or alt" .File.Path)) }}
+{{ $anchors := .Fragments.Identifiers }}
+{{ $seen := slice }}
+{{ range $anchors }}
+  {{ $seen = partial "assert-unique.html" (dict "seen" $seen "key" . "message" (printf "duplicate heading anchor #%s in %s — give one of the headings an explicit {#slug} to disambiguate" . $.File.Path)) }}
+{{ end }}
 <div class="post-layout">
   <article>
     {{ partial "cover-image.html" (dict "cover" .Params.cover "page" .) }}
@@ -56,13 +61,10 @@
     <div class="toc-title">{{ i18n "tocTitle" }}</div>
     {{ if .Fragments.Headings }}
     {{ $root := index .Fragments.Headings 0 }}
-    {{ $seen := slice }}
     <ul class="toc-list">
       {{ range $root.Headings }}
-        {{ $seen = partial "assert-unique.html" (dict "seen" $seen "key" .ID "message" (printf "duplicate heading anchor #%s in %s — give one of the headings an explicit {#slug} to disambiguate" .ID $.File.Path)) }}
         <li><a href="#{{ .ID }}" class="toc-link">{{ .Title }}</a></li>
         {{ range .Headings }}
-          {{ $seen = partial "assert-unique.html" (dict "seen" $seen "key" .ID "message" (printf "duplicate heading anchor #%s in %s — give one of the headings an explicit {#slug} to disambiguate" .ID $.File.Path)) }}
           <li><a href="#{{ .ID }}" class="toc-link" style="padding-left:16px">{{ .Title }}</a></li>
         {{ end }}
       {{ end }}

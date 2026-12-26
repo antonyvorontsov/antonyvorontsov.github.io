@@ -5,16 +5,18 @@
 window.Blog = window.Blog || {};
 
 window.Blog.search = (function () {
-  let index = null;
   let indexPromise = null;
 
   function loadIndex(url) {
     if (!indexPromise) {
       indexPromise = fetch(url)
-        .then((res) => res.json())
-        .then((data) => {
-          index = data;
-          return data;
+        .then((res) => {
+          if (!res.ok) throw new Error(`Search index request failed: ${res.status}`);
+          return res.json();
+        })
+        .catch((error) => {
+          indexPromise = null;
+          throw error;
         });
     }
     return indexPromise;
@@ -85,9 +87,9 @@ window.Blog.search = (function () {
       overlay.hidden = false;
       input.value = '';
       results.innerHTML = '';
-      loadIndex(indexUrl);
       document.addEventListener('keydown', onKeydown);
       input.focus();
+      runSearch();
     }
 
     function close() {
@@ -96,17 +98,27 @@ window.Blog.search = (function () {
       btn.focus();
     }
 
-    function runSearch() {
+    async function runSearch() {
+      let index;
+      try {
+        index = await loadIndex(indexUrl);
+      } catch {
+        if (!overlay.hidden) {
+          const error = document.createElement('p');
+          error.className = 'search-empty';
+          error.setAttribute('role', 'status');
+          error.textContent = results.dataset.loadErrorText;
+          results.replaceChildren(error);
+        }
+        return;
+      }
+      if (overlay.hidden) return;
       const query = input.value.trim().toLowerCase();
       if (query === '') {
-        results.innerHTML = '';
-        return;
+        results.replaceChildren();
+      } else {
+        renderResults(results, index.filter((entry) => matches(entry, query)));
       }
-      if (!index) {
-        loadIndex(indexUrl).then(runSearch);
-        return;
-      }
-      renderResults(results, index.filter((entry) => matches(entry, query)));
     }
 
     btn.addEventListener('click', open);

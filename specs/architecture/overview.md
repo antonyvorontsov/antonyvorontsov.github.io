@@ -37,16 +37,15 @@ antonyvorontsov.github.io/
 ├── static/                   # СТАТИКА (css, js, картинки, CNAME) — копируется как есть
 │   ├── css/styles.css        # единственный CSS-файл (design tokens + все стили)
 │   ├── js/                   # ванильный JS без сборки
-│   └── CNAME                 # единственное место, где встречается vorontsov.dev
+│   └── CNAME                 # копируется в артефакт сайта
 ├── archetypes/posts.md       # шаблон нового поста (для `hugo new`)
 └── .github/workflows/
     ├── hugo.yml               # CI: сборка + деплой на GitHub Pages (push в master)
     └── hugo-pr-check.yml      # CI: build-gate без деплоя (pull_request в master)
 ```
 
-`legacy-site/` — доисторическая версия сайта (рукописный HTML/CSS/JS), хранится
-только для отката. Не собирается, не деплоится, ничего из `layouts/`/`static/`
-на неё не ссылается.
+Исходники сайта находятся в `content/`, `layouts/` и `static/`. Hugo пишет
+результат в `public/` и может создавать кэш ресурсов в `resources/`.
 
 ## Как движутся данные (data flow)
 
@@ -71,9 +70,9 @@ antonyvorontsov.github.io/
 ```
 
 Ключевые моменты потока:
-1. **Один файл = одна страница на одном языке.** `posts/foo.ru.md` → `/posts/foo.html`,
-   `posts/foo.en.md` → `/en/posts/foo.html`. Hugo автоматически сопоставляет их как
-   переводы по совпадающему базовому имени `foo` — см.
+1. **Один файл = одна страница на одном языке.** В бандле `content/posts/01-foo/`
+   файлы `index.ru.md` и `index.en.md` образуют пару переводов. При `slug: foo`
+   их адреса — `/posts/foo.html` и `/en/posts/foo.html`. См.
    [`conventions/bilingual-model.md`](../conventions/bilingual-model.md).
 2. **Русский — язык по умолчанию, без префикса**; английский — с префиксом `/en/`.
    См. [`data-model/url-scheme.md`](../data-model/url-scheme.md).
@@ -90,22 +89,22 @@ Hugo различает страницы по `Kind`. В этом проекте
 | Kind       | Что это                          | Пример URL             | Шаблон                       |
 |------------|----------------------------------|------------------------|------------------------------|
 | `home`     | главная                          | `/`, `/en/`            | `layouts/index.html`         |
-| `page`     | обычная страница/пост            | `/about.html`, `/posts/foo.html` | `layouts/about.html`, `layouts/posts/single.html` |
-| `section`  | разводящая страница раздела       | `/posts.html`, `/series/foo.html` | `layouts/posts/list.html`, `layouts/series/single.html` |
+| `page`     | обычная страница, пост или серия | `/about.html`, `/posts/foo.html`, `/series/foo.html` | `layouts/about.html`, `layouts/posts/single.html`, `layouts/series/single.html` |
+| `section`  | архив постов                     | `/posts.html`          | `layouts/posts/list.html`    |
 | `term`     | страница одного тега (auto-gen)  | `/tags/cqrs.html`      | `layouts/tags/term.html`     |
 | `taxonomy` | «все теги» — **отключён**         | —                      | (нет; `disableKinds`)        |
 
 `baseof.html` вычисляет флаг `$isPostSingle = (and .IsPage (eq .Section "posts"))`
-и по нему меняет `<head>` и ширину контейнера. Это единственная специальная развилка
-по роду страницы в базовом шаблоне.
+и использует его для метаданных, ширины контейнера и элементов страницы поста.
+Флаг `isCommentable` дополнительно учитывает настройки Giscus и опцию поста.
 
 ## Ключевые ограничения (constraints)
 
 Полный разбор — в соответствующих спецификациях, здесь сводка:
 
 - **Никакого build-конвейера** (нет npm/bundler/Hugo Pipes). См. [`tech-stack.md`](tech-stack.md).
-- **Домен `vorontsov.dev` — только в `static/CNAME`.** `baseURL` в `hugo.toml`
-  не задан намеренно. См. [`build-and-deploy.md`](build-and-deploy.md).
+- **Домен задаётся на деплое.** Pages передаёт `baseURL` при сборке, а
+  `static/CNAME` попадает в артефакт. См. [`build-and-deploy.md`](build-and-deploy.md).
 - **Русский — язык по умолчанию, без префикса.** Менять `defaultContentLanguageInSubdir`
   на `true` нельзя — упирается в дефект Hugo. См.
   [`decisions/architecture-decisions.md`](../decisions/architecture-decisions.md).

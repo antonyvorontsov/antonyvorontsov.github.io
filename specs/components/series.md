@@ -41,6 +41,9 @@ outputs: [html]                            # гасит RSS (как у архи�
 - **id серии = базовое имя файла** (`.File.ContentBaseName` = `distributed-systems`).
   Отдельного поля `id` нет.
 - `description:` обязателен, иначе в поиске серия будет без описания.
+- Пока у серии нет опубликованных постов на языке страницы, держите её с
+  `draft: true`. Снимите флаг вместе с публикацией первого поста на этом языке.
+  Предпросмотр серии и её черновых постов доступен через `hugo server -D --renderToMemory`.
 - `url:` + `outputs: [html]` — по той же причине, что у `posts/_index.*.md`
   (RSS-фид иначе уводит URL). См.
   [`data-model/url-scheme.md`](../data-model/url-scheme.md#почему-нужны-явные-url-и-outputs).

@@ -1,6 +1,6 @@
 {{ $isPostSingle := .Scratch.Get "isPostSingle" }}
 {{ $pageTitle := .Title }}
-{{ $pageDescription := .Params.description }}
+{{ $pageDescription := .Description }}
 {{ if eq .Kind "term" }}
   {{ $pageTitle = printf "#%s" .Data.Term }}
   {{ $pageDescription = i18n "tagPageDescription" (dict "Tag" .Data.Term) }}

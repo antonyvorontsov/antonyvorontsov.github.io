@@ -110,15 +110,16 @@ false`. Русский контент — в корне без префикса 
 
 ## ADR-6. Явные ASCII-якоря заголовков {#adr-explicit-anchors}
 
-**Решение.** Каждый заголовок поста — с явным ASCII `{#slug}`. Формат проверяет
-render-hook (`errorf`), уникальность — `posts/single.html` (`errorf`).
+**Решение.** Каждый Markdown-заголовок поста — с явным ASCII `{#slug}`.
+Авто-id Goldmark отключены. Render-hook проверяет итоговый id,
+а `posts/single.html` проверяет все Markdown-якоря через `.Fragments.Identifiers`.
 
 **Почему.** Авто-id Goldmark из кириллицы percent-энкодится, `href` не совпадает с
 `id`, скроллспай ToC (`navigation.js`, lookup `a[href="#id"]`) ломается. Явный
 ASCII-якорь гарантирует совпадение.
 
 **Последствия.**
-- Забытый/не-ASCII якорь — build падает (это фича: ошибку видно сразу).
+- Сборка падает при отсутствующем, некорректном или повторяющемся якоре в Markdown поста.
 - Проверка уникальности вынесена из render-hook в `single.html`, т.к. `Page.Scratch`
   протекал между рендер-проходами дев-сервера.
 
@@ -158,7 +159,7 @@ Hugo taxonomy (как теги).
 | Проверка                        | Где                                          | Уровень |
 |---------------------------------|-----------------------------------------------|---------|
 | Формат якоря заголовка          | `render-heading.html`                        | errorf  |
-| Уникальность якоря в файле      | `posts/single.html` (через `assert-unique.html`) | errorf  |
+| Уникальность Markdown-якоря     | `posts/single.html` (через `assert-unique.html`) | errorf  |
 | `series` без `name`/`number`    | `posts/single.html`                          | errorf  |
 | Дубликат `series.number`        | `series/single.html` (через `assert-unique.html`) | errorf  |
 | `series.name` без страницы серии| `posts/single.html`                          | warnf   |

@@ -283,27 +283,21 @@ ToC строится в `posts/single.html` из **`.Fragments.Headings`** (не
 ```go-html-template
 {{ if .Fragments.Headings }}
 {{ $root := index .Fragments.Headings 0 }}
-{{ $seen := slice }}
 <ul class="toc-list">
   {{ range $root.Headings }}
-    {{ $seen = partial "assert-unique.html" (dict "seen" $seen "key" .ID "message" (printf "duplicate heading anchor #%s …" .ID $.File.Path)) }}
     <li><a href="#{{ .ID }}" class="toc-link">{{ .Title }}</a></li>
     {{ range .Headings }}   {{/* h3 внутри h2 */}}
-      …та же проверка через assert-unique.html + <a style="padding-left:16px">…
+      <li><a href="#{{ .ID }}" class="toc-link" style="padding-left:16px">{{ .Title }}</a></li>
     {{ end }}
   {{ end }}
 </ul>
 {{ end }}
 ```
 
-Дубликат-проверка (`if in $seen / errorf / append`) вынесена в общий partial
-`layouts/partials/assert-unique.html` (см. ADR-8 в
-[`decisions/architecture-decisions.md`](../decisions/architecture-decisions.md)) —
-используется и здесь, и в `series/single.html` для `series.number`.
-
-Проверка **уникальности** якорей живёт здесь (а не в render-hook) — потому что
-`Page.Scratch` протекал между рендер-проходами дев-сервера Hugo. Render-hook
-проверяет только **формат** якоря.
+Перед рендером `posts/single.html` проверяет уникальность всех Markdown-якорей
+из `.Fragments.Identifiers` через `partials/assert-unique.html`. Проверка охватывает
+и уровни, которые не попадают в ToC. Тот же partial используется для
+`series.number`. См. [ADR-8](../decisions/architecture-decisions.md#adr-build-validation).
 
 ### Client-side скроллспай (`navigation.js` → `initToc`)
 JS **не строит** ToC (он уже отрендерен Hugo), а только подсвечивает активную ссылку
@@ -324,20 +318,11 @@ const observer = new IntersectionObserver((entries) => {
 
 ## Якоря заголовков: почему явный ASCII `{#slug}`
 
-Render-hook `layouts/_default/_markup/render-heading.html`:
-
-```go-html-template
-{{- if not (findRE "^[a-z0-9]+(-[a-z0-9]+)*$" .Anchor) -}}
-  {{- errorf "heading %q in %s has no explicit ASCII {#slug} anchor (got #%s) — …" … -}}
-{{- end -}}
-<h{{ .Level }} id="{{ .Anchor }}">{{ .Text }}</h{{ .Level }}>
-```
-
-- **Проблема:** для кириллического заголовка Goldmark генерит id percent-энкодингом,
-  и `href="#…"` (энкоденный) не совпадает с `id="…"` — скроллспай ломается.
-- **Решение:** обязательный явный ASCII-якорь `{#context}`. Формат проверяет
-  render-hook (⛔ errorf), уникальность — `single.html` (⛔ errorf).
-- Синтаксис `{#slug}` включён `[markup.goldmark.parser.attribute] title = true`.
+В `hugo.toml` задано `markup.goldmark.parser.autoHeadingID = false`. Утраченный
+`{#slug}` даёт пустой id. Render-hook
+`layouts/_default/_markup/render-heading.html` требует от заголовков поста
+id по шаблону `^[a-z0-9]+(-[a-z0-9]+)*$`. Явный ASCII-якорь сохраняет
+одинаковые значения в `id` заголовка и `href` оглавления.
 
 Правила якорей — [`conventions/naming.md`](../conventions/naming.md#якоря-заголовков-).
 

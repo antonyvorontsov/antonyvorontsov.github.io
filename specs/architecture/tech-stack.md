@@ -4,19 +4,19 @@
 
 | Слой              | Технология                        | Примечание                                    |
 |-------------------|-----------------------------------|-----------------------------------------------|
-| Генератор сайта   | **Hugo Extended**                 | версия закреплена в CI: `HUGO_VERSION = 0.164.0` |
+| Генератор сайта   | **Hugo Extended**                 | версия закреплена в CI: `HUGO_VERSION = 0.173.1` |
 | Шаблоны           | Go templates (`.html`)            | `layouts/`                                     |
 | Разметка контента | Markdown (Goldmark)               | `content/*.md`                                 |
 | Стили             | Один рукописный CSS-файл           | `static/css/styles.css` (~974 строки)          |
 | Скрипты           | Ванильный JS, module-pattern       | `static/js/` — без сборки, подключаются `<script defer>` |
 | Шрифты            | Google Fonts (`Inter`, `Outfit`)  | подключаются `<link>` в `head.html`            |
 | Хостинг           | GitHub Pages                       | деплой через GitHub Actions                    |
-| Домен             | `vorontsov.dev`                    | только в `static/CNAME`                        |
+| Домен             | `vorontsov.dev`                    | Pages передаёт `baseURL`, `static/CNAME` входит в артефакт |
 
 ### Версия Hugo
 
 Авторитетный источник версии — переменная `HUGO_VERSION` в
-[`.github/workflows/hugo.yml`](../../.github/workflows/hugo.yml) (сейчас `0.164.0`,
+[`.github/workflows/hugo.yml`](../../.github/workflows/hugo.yml) (сейчас `0.173.1`,
 Hugo **Extended**, ставится через `wget` + `dpkg`) — это версия, которая реально
 собирает продакшн. `.github/workflows/hugo-pr-check.yml` (PR-gate, без деплоя)
 держит собственную копию той же переменной и её нужно обновлять **синхронно** —
@@ -32,7 +32,7 @@ Hugo **Extended**, ставится через `wget` + `dpkg`) — это ве�
 
 ## Что НЕЛЬЗЯ добавлять без явной просьбы
 
-Это жёсткое архитектурное ограничение проекта (из `CLAUDE.md`). Прежде чем тянуть
+Это архитектурное решение проекта (см. [ADR-5](../decisions/architecture-decisions.md)). Прежде чем тянуть
 любую зависимость — остановитесь.
 
 - ❌ **JS-фреймворк** (React, Vue, Svelte, Alpine и т.п.)

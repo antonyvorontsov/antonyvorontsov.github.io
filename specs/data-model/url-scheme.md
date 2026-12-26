@@ -1,6 +1,6 @@
 # Данные: схема URL и особенности рендеринга
 
-Три настройки в `hugo.toml` вместе задают всю URL-модель сайта:
+Настройки URL и языков в `hugo.toml`:
 
 ```toml
 uglyURLs = true
@@ -63,12 +63,16 @@ resources из `images/`) публикуются в соседнюю дирек�
 `history.replaceState` убирает хвостовой `index.html`, оставляя `.../`. См.
 [`components/navigation-and-theme.md`](../components/navigation-and-theme.md).
 
-### `.Permalink` остаётся абсолютным путём
-`.Permalink` (используется для `og:url`, `hreflang`) остаётся абсолютным **путём**
-независимо от `relativeURLs`. Без `baseURL` локально это значит, что `og:url`
-рендерится как корне-относительный (`/about.html`), а не полный URL. Это нормально и
-безвредно (мета-теги не навигируются), а флаг `--baseURL` на CI делает их полными в
-задеплоенном билде.
+### Абсолютные адреса в метаданных
+
+При `relativeURLs = true` ссылки в HTML могут стать относительными даже при
+использовании `.Permalink`. В `layouts/partials/head.html` для canonical,
+`hreflang`, `og:url` и адреса страницы в JSON-LD используется
+`.RelPermalink | absURL`. В деплое источником домена служит `--baseURL` от
+GitHub Pages. Штатные шаблоны sitemap и RSS генерируют абсолютные адреса.
+
+Относительные ссылки поддерживают навигацию по локальным HTML-файлам.
+Для поиска нужен HTTP-сервер, так как браузер загружает JSON через `fetch`.
 
 ## Почему нужны явные `url:` и `outputs`
 
@@ -124,6 +128,9 @@ aliases: ["/posts/old-slug.html"]
 ```toml
 [markup.goldmark.renderer]
   unsafe = true                    # разрешает сырой HTML в Markdown (напр. <p>, <strong>)
+
+[markup.goldmark.parser]
+  autoHeadingID = false            # якоря задаются явно
 
 [markup.goldmark.parser.attribute]
   title = true                     # включает синтаксис {#slug} на заголовках

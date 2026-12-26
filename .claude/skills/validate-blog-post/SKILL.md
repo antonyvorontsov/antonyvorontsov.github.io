@@ -29,13 +29,13 @@ Four checks, each with its own report-vs-apply rule:
 meaning-preserving (language only). Checks 2–3 are proposals in Mode A, never
 edits. Check 4 touches whitespace and code style only — never wording. Never
 run `npm`/`node`/an installed formatter binary (this repo has no build
-tooling by design, per CLAUDE.md) — format code by hand. In Mode B, tags/
+tooling by design, per the [stack spec](../../../specs/architecture/tech-stack.md)) — format code by hand. In Mode B, tags/
 title/description are generated *from* the pasted content, not invented — if
 the content doesn't support a claim, don't add it.
 
-See CLAUDE.md's "Bilingual content model" section for the authoritative
-front-matter schema and heading-anchor rule; this skill mirrors those
-rules but CLAUDE.md is the source of truth if they ever diverge.
+See the [frontmatter reference](../../../specs/data-model/frontmatter-reference.md)
+and [naming conventions](../../../specs/conventions/naming.md) for post fields
+and heading anchors.
 
 ## Step 0 — determine mode
 
@@ -155,8 +155,8 @@ With language/tags/date decided:
 ### 2. Heading anchors
 
 Every `##`/`###` heading needs an explicit anchor `{#slug}` matching
-`^[a-z0-9]+(-[a-z0-9]+)*$`, unique within the file (Hugo's build fails
-otherwise — see CLAUDE.md). For each missing, malformed, or duplicate
+`^[a-z0-9]+(-[a-z0-9]+)*$`, unique within the file. Check for explicit
+anchors in the Markdown source. For each missing, malformed, or duplicate
 anchor, propose a specific replacement slug derived from the heading text.
 Example: heading "Тайм-ауты и ретраи" with no anchor → suggest
 `{#retries-and-timeouts}`. Do not edit the file — Mode A only; in Mode B

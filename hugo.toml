@@ -45,6 +45,9 @@ enableRobotsTXT = true
 [markup.goldmark.renderer]
   unsafe = true
 
+[markup.goldmark.parser]
+  autoHeadingID = false
+
 [markup.goldmark.parser.attribute]
   title = true
 

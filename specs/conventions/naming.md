@@ -68,11 +68,12 @@ content/posts/03-cqrs-in-practice/index.en.md
 ```
 
 Правила:
-- Якорь **обязателен и явный** — без него build падает (`render-heading.html`).
+- Якорь **обязателен и явный**. Автоматические id Goldmark отключены,
+  поэтому `render-heading.html` ловит отсутствие `{#slug}` в Markdown поста.
 - Формат якоря: `^[a-z0-9]+(-[a-z0-9]+)*$` (строчный ASCII kebab-case). Иначе —
   ⛔ `errorf` в `layouts/_default/_markup/render-heading.html`.
-- Якоря **уникальны в пределах одного файла**. Дубликат — ⛔ `errorf` при построении
-  ToC в `layouts/posts/single.html`.
+- Якоря **уникальны в пределах одного файла**. `layouts/posts/single.html`
+  проверяет все Markdown-якоря через `.Fragments.Identifiers`.
 - Якоря **не обязаны** совпадать между ru/en-версиями, но держать их одинаковыми —
   хорошая практика (структурно выравнивает ToC).
 
@@ -125,8 +126,8 @@ percent-энкодится и не совпадает между `href` и `id`,
 
 | Нарушение                              | Где ловится                          | Тип     |
 |----------------------------------------|--------------------------------------|---------|
-| Заголовок без `{#slug}` / не-ASCII якорь | `render-heading.html`               | ⛔ errorf |
-| Дубликат якоря в файле                 | `posts/single.html` (сборка ToC)     | ⛔ errorf |
+| Отсутствующий или некорректный id заголовка поста | `render-heading.html` | ⛔ errorf |
+| Дубликат Markdown-якоря в посте        | `posts/single.html`                  | ⛔ errorf |
 | `series` без `name`/`number`           | `posts/single.html`                  | ⛔ errorf |
 | Дубликат `series.number` в серии       | `series/single.html`                 | ⛔ errorf |
 | `series.name` без страницы серии       | `posts/single.html`                  | ⚠️ warnf |

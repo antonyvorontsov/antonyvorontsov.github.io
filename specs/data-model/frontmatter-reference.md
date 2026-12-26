@@ -41,7 +41,7 @@ draft: true                                                # опциональ�
 | `cover`       | object   | нет   | `{src, alt}`. Обложка на странице поста — единственное место, где показывается изображение поста вне его тела (карточки на главной картинок не показывают). `src` — bundle-относительный путь к page resource (без ведущего `/`, резолвится через `Page.Resources.GetMatch`, не `relURL`), не переводится; `alt` переводится. См. [`components/posts.md`](../components/posts.md). |
 | `aliases`     | []string | нет   | Старые URL поста (после смены `slug`), **без** языкового префикса — Hugo сам добавляет `/en/` для английского файла (в отличие от `url:`, которому префикс нужен явно). См. [`url-scheme.md`](url-scheme.md#алиасы-старых-url-aliases). |
 | `enableComments` | bool | нет   | По умолчанию `true` (комментарии включены). `false` отключает Giscus на этой конкретной странице. См. [`components/comments.md`](../components/comments.md). |
-| `draft`       | bool     | нет   | По умолчанию `false`. Стандартный Hugo-флаг: `true` полностью исключает страницу из сборки (нет `-D`/`--buildDrafts` ни в одном CI-workflow — см. [`architecture/build-and-deploy.md`](../architecture/build-and-deploy.md)) — страницы физически нет в `public/`, значит нет и в `sitemap.xml`, RSS, поисковом индексе, архиве постов и `.Site.RegularPages` (в т.ч. для страниц серий — см. [`components/series.md`](../components/series.md)). Используется для постов-заглушек, которые ещё не готовы к публикации; уберите поле (или поставьте `false`), когда пост дописан. |
+| `draft`       | bool     | нет   | По умолчанию `false`. Стандартный Hugo-флаг: `true` полностью исключает страницу из сборки (нет `-D`/`--buildDrafts` ни в одном CI-workflow — см. [`architecture/build-and-deploy.md`](../architecture/build-and-deploy.md)) — страницы нет в свежем артефакте и в `sitemap.xml`, RSS, поисковом индексе, архиве постов и `.Site.RegularPages` (в т.ч. для страниц серий — см. [`components/series.md`](../components/series.md)). Используется для постов-заглушек, которые ещё не готовы к публикации; уберите поле (или поставьте `false`), когда пост дописан. |
 
 - `og_description` у поста **не бывает** (только у трёх корневых страниц).
 - Про формат тегов и слага — [`conventions/naming.md`](../conventions/naming.md).
@@ -174,6 +174,7 @@ outputs: [html]                            # та же причина, что и
 - **Нет поля `id`** — id серии берётся из базового имени файла (`.File.ContentBaseName`),
   напр. `distributed-systems`.
 - `description:` обязателен, иначе результат в поиске будет без описания.
+- `draft: true` скрывает страницу серии до публикации первого поста на её языке.
 - Тело опционально (`{{ with .Content }}` в шаблоне).
 - Страницы серий **не** поддерживают `enableComments` — Giscus на них не рендерится
   вовсе (только посты), см. [`components/comments.md`](../components/comments.md).
@@ -197,7 +198,7 @@ outputs: [html]                            # та же причина, что и
 | `cover`          | опц. | —       | —       | —     | —     |
 | `aliases`        | опц. | —       | —       | —     | —     |
 | `enableComments` | опц. | —       | —       | —     | —     |
-| `draft`          | опц. | —       | —       | —     | —     |
+| `draft`          | опц. | —       | —       | —     | опц.  |
 | `og_description` | —    | ✅      | ✅      | ✅    | —     |
 | `og_type`        | —    | ✅      | ✅      | ✅    | —     |
 | `url`            | —    | —       | —       | ✅    | ✅    |

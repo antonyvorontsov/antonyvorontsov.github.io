@@ -8,6 +8,8 @@
       <input type="text" id="search-input" class="search-input" placeholder="{{ i18n "searchPlaceholder" }}" autocomplete="off" spellcheck="false">
       <button type="button" id="search-close" class="search-close" aria-label="{{ i18n "searchCloseAria" }}">&times;</button>
     </div>
-    <div class="search-results" id="search-results" data-no-results-text="{{ i18n "searchNoResults" }}"></div>
+    <div class="search-results" id="search-results"
+         data-no-results-text="{{ i18n "searchNoResults" }}"
+         data-load-error-text="{{ i18n "searchLoadError" }}"></div>
   </div>
 </div>
