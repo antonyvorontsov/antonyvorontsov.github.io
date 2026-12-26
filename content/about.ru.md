@@ -13,7 +13,7 @@ social:
   url: https://github.com/antonyvorontsov
   icon: github
 - name: GetMentor
-  url: https://openmentor.io/mentor/vorontsov-anton
+  url: https://getmentor.dev/mentor/anton-voroncov-4225
   icon: getmentor
 - name: Telegram
   url: https://t.me/williams750
