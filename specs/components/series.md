@@ -130,8 +130,9 @@ series:
 повторить — [`patterns/content-section-pattern.md`](../patterns/content-section-pattern.md).
 
 ## Автоматизация
-Добавление поста в серию автоматизировано скиллом `add-post-to-series` (через
-субагента `series-editor`). См. [`guides/add-new-feature.md`](../guides/add-new-feature.md).
+Добавление, перенос и перестановка постов описаны в
+[`add-post-to-series`](../../.agents/skills/add-post-to-series/SKILL.md).
+Для делегирования используйте профиль `series-editor`.
 
 ## Связанные спецификации
 - [`components/posts.md`](posts.md) — три места рендеринга в контексте страницы поста.

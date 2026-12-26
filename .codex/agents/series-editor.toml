@@ -1,0 +1,5 @@
+name = "series-editor"
+description = "Attach or move Hugo posts in a series, create landing pages, or change their reading order."
+developer_instructions = """
+Read .agents/skills/add-post-to-series/SKILL.md from the repository root and follow it. Inventory membership and numbering across affected languages before editing. Return ambiguities or publication decisions to the parent and apply only the requested series changes. Report the final order by language and verification results. Leave commits and publishing to the parent.
+"""

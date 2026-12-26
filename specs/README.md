@@ -82,5 +82,7 @@
 Эти спецификации не заменяют, а дополняют существующие файлы:
 - [`AGENTS.md`](../AGENTS.md) — инструкции для агентов и ссылки на нужные разделы спецификаций.
 - **`ROADMAP.md`** (корень) — что сделано / что запланировано.
-- **`.claude/skills/`** — автоматизированные скиллы (`validate-blog-post`,
-  `add-post-to-series`), вызываются через субагентов.
+- **`.agents/skills/`** — общие редакторские сценарии
+  [`validate-blog-post`](../.agents/skills/validate-blog-post/SKILL.md) и
+  [`add-post-to-series`](../.agents/skills/add-post-to-series/SKILL.md).
+  Профили Codex лежат в `.codex/agents/`, а точки входа Claude Code — в `.claude/`.
